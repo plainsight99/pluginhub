@@ -1,6 +1,6 @@
 [package]
 name = "pluginhub"
-version = "0.1.0"
+version = "2.0.0"
 edition = "2021"
 description = "Native desktop manager for installed audio plugins (AAX, AU, VST3, VST2, CLAP). Pure Rust, no web view."
 license = "MIT"
