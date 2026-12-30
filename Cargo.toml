@@ -1,0 +1,52 @@
+[package]
+name = "pluginhub"
+version = "0.1.0"
+edition = "2021"
+description = "Native desktop manager for installed audio plugins (AAX, AU, VST3, VST2, CLAP). Pure Rust, no web view."
+license = "MIT"
+publish = false
+
+[dependencies]
+# UI: egui drawn straight to OpenGL through eframe/glow. No browser engine, no web view.
+eframe = { version = "0.29.1", default-features = false, features = ["default_fonts", "glow", "persistence", "x11", "wayland"] }
+egui = "0.29.1"
+rfd = "0.15"            # native open/save dialogs
+
+# Data
+plist = "1.8"           # bundle Info.plist (macOS bundles; also present in many Windows bundles)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+chrono = "0.4"
+png = "0.18"            # --screenshot output
+
+# OS integration, one crate per job, each native on macOS, Windows and Linux
+arboard = { version = "3.6", default-features = false }   # clipboard
+open = "5.4"                                               # open files / URLs with the default app
+trash = "5.2"                                              # move to Trash / Recycle Bin
+gethostname = "1.1"                                        # computer name for profiles
+
+# License Key Vault crypto
+aes-gcm = "0.10"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+sha2 = "0.10"
+getrandom = "0.2"
+base64 = "0.22"
+
+# Secure secret storage: macOS Keychain / Windows Credential Manager / Linux Secret Service
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", features = ["apple-native"] }
+objc2 = "0.6"           # LocalAuthentication (Touch ID / password) for the vault
+block2 = "0.6"
+winit = "0.30"          # keep --screenshot runs from stealing focus
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+keyring = { version = "3.6", features = ["async-secret-service", "async-io", "crypto-rust"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
